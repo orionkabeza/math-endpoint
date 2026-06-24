@@ -32,9 +32,14 @@ class MathAPIHandler(BaseHTTPRequestHandler):
             self.send_error(400, "Missing 'a' or 'b' parameter")
             return
 
-        num_a = int(query_data['a'][0])
-        num_b = int(query_data['b'][0])
-        
+        # Convert the inputs to numbers, rejecting anything that isn't one
+        try:
+            num_a = int(query_data['a'][0])
+            num_b = int(query_data['b'][0])
+        except ValueError:
+            self.send_error(400, "Parameters 'a' and 'b' must be integers")
+            return
+
         math_result = None
         operation_name = ""
 
@@ -49,6 +54,10 @@ class MathAPIHandler(BaseHTTPRequestHandler):
             math_result = multiply(num_a, num_b)
             operation_name = 'multiplication'
         elif parsed_path.path == '/divide':
+            # Guard against division by zero before it crashes the request
+            if num_b == 0:
+                self.send_error(400, "Cannot divide by zero")
+                return
             math_result = divide(num_a, num_b)
             operation_name = 'division'
         else:
